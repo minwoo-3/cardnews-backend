@@ -1,0 +1,65 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: cardnews-backend
+
+  # ── 개발 기본: H2 파일 DB (별도 설치 불필요) ──
+  # 운영 PostgreSQL 로 교체 시 아래 datasource 4줄을 환경변수로 덮어쓰면 됨:
+  #   SPRING_DATASOURCE_URL=jdbc:postgresql://host:5432/db
+  #   SPRING_DATASOURCE_USERNAME / SPRING_DATASOURCE_PASSWORD
+  #   SPRING_DATASOURCE_DRIVER-CLASS-NAME=org.postgresql.Driver
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/cardnews;AUTO_SERVER=TRUE}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.h2.Driver}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  h2:
+    console:
+      enabled: true   # http://localhost:8080/h2-console (개발용)
+
+# ── 앱 설정 ──
+app:
+  # JWT 서명 키 (32바이트 이상). 운영에서는 반드시 환경변수로 교체!
+  jwt:
+    secret: ${APP_JWT_SECRET:change-this-to-a-long-random-secret-key-at-least-32-bytes!!}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:604800000}   # 7일
+  # 첫 관리자 계정 (서버 기동 시 없으면 생성). 운영에서 비번 꼭 변경.
+  admin:
+    email: ${APP_ADMIN_EMAIL:admin@edmakers.kr}
+    password: ${APP_ADMIN_PASSWORD:admin1234}
+  # 프론트엔드 CORS 허용 오리진 (콤마 구분)
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:3000}
+  # 가입 기본 토큰 한도
+  signup:
+    default-token-limit: ${APP_SIGNUP_DEFAULT_TOKEN_LIMIT:0}
+
+# ── 외부 API 키 (.env / 환경변수로 주입) ──
+openai:
+  api-key: ${OPENAI_API_KEY:}
+  text-model: ${OPENAI_TEXT_MODEL:gpt-5.5}
+  image-model: ${OPENAI_IMAGE_MODEL:gpt-image-2}
+
+naver:
+  ad:
+    customer-id: ${NAVER_AD_CUSTOMER_ID:}
+    api-key: ${NAVER_AD_API_KEY:}
+    secret-key: ${NAVER_AD_SECRET_KEY:}
+  datalab:
+    client-id: ${NAVER_DATALAB_CLIENT_ID:}
+    client-secret: ${NAVER_DATALAB_CLIENT_SECRET:}
+
+logging:
+  level:
+    kr.edmakers: INFO
